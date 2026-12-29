@@ -1,0 +1,14 @@
+diff --git a/node_modules/v-calendar/dist/es/index.js b/node_modules/v-calendar/dist/es/index.js
+index b2f064a..dd3cb62 100644
+--- a/node_modules/v-calendar/dist/es/index.js
++++ b/node_modules/v-calendar/dist/es/index.js
+@@ -4664,6 +4664,9 @@ class DateRangeContext {
+   render(data2, range, days) {
+     var _a, _b, _c, _d;
+     let result = null;
++    // No days after the calendar is unmounted (its pages are cleared)
++    if (!days.length)
++      return result;
+     const startDayIndex = days[0].dayIndex;
+     const endDayIndex = days[days.length - 1].dayIndex;
+     if (range.hasRepeat) {
