@@ -1,5 +1,8 @@
 <template>
-  <v-card>
+  <v-card
+    :class="{ 'schedule-dialog--dragging': isDragging }"
+    @pointerdown="onPointerDown"
+  >
     <v-card-title class="py-4">
       <span class="text-h5">스케줄 {{ mode === "modify" ? "수정" : "추가" }}</span>
     </v-card-title>
@@ -168,9 +171,28 @@ export default {
       ],
       isError: false,
       errorMsg: null,
+      isDragging: false,
     }
   },
+  beforeUnmount() {
+    this.stopDragging();
+  },
   methods: {
+    // While the mouse is held down in the dialog (e.g. selecting a long title), see the style below
+    onPointerDown(event) {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      this.isDragging = true;
+      window.addEventListener("pointerup", this.stopDragging);
+      window.addEventListener("pointercancel", this.stopDragging);
+      // The pointerup is lost when the button is released in another window (e.g. after Alt+Tab)
+      window.addEventListener("blur", this.stopDragging);
+    },
+    stopDragging() {
+      this.isDragging = false;
+      window.removeEventListener("pointerup", this.stopDragging);
+      window.removeEventListener("pointercancel", this.stopDragging);
+      window.removeEventListener("blur", this.stopDragging);
+    },
     closeDialog() {
       this.$emit("close");
     },
@@ -238,3 +260,18 @@ export default {
   components: { DatePicker },
 }
 </script>
+
+<style>
+/*
+  Chrome extends a text selection in an input differently when the pointer leaves the dialog for the scrim:
+  instead of sticking to the end of the text, it jumps back by some characters at the dialog's edge.
+  So while dragging, the dialog's content covers the whole screen with a transparent area, keeping the pointer "inside" it.
+  Only while dragging, since the area would also catch the clicks on the scrim that close the dialog.
+*/
+.v-overlay__content:has(> .schedule-dialog--dragging)::before {
+  content: "";
+  position: absolute;
+  inset: -100vmax;
+  z-index: -1;
+}
+</style>
