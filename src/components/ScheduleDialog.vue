@@ -137,6 +137,14 @@ import { DatePicker } from "v-calendar";
 const titleMaxBytes = 255,
     remarkMaxBytes = 500;
 
+// The API returns its own error messages (404, 422) as a plain string, and the others as Spring's JSON error.
+// There is no response on a network error, and a proxy may answer with an HTML page.
+function getErrorMessage(error) {
+  const data = error.response?.data;
+  const message = typeof data === "string" && !data.trim().startsWith("<") ? data : data?.message;
+  return message || "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
 export default {
   props: ["stellars", "schedule"],
   emits: ["close", "saved", "modified", "removed"],
@@ -222,7 +230,7 @@ export default {
               this.$emit("saved");
             })
             .catch(error => {
-              this.noticeError(error.response.data.message);
+              this.noticeError(getErrorMessage(error));
             });
         })
         .catch(error => console.error(error));
@@ -241,7 +249,7 @@ export default {
               this.$emit("modified");
             })
             .catch(error => {
-              this.noticeError(error.response.data.message);
+              this.noticeError(getErrorMessage(error));
             });
         })
         .catch(error => console.error(error));
@@ -253,7 +261,7 @@ export default {
           this.$emit("removed");
         })
         .catch(error => {
-          this.noticeError(error.response.data.message);
+          this.noticeError(getErrorMessage(error));
         });
     },
     noticeError(errorMsg) {
