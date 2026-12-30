@@ -1,0 +1,2 @@
+# patch-package needs LF line endings
+patches/* text eol=lf

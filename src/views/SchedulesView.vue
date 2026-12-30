@@ -84,9 +84,9 @@
     </v-row>
   </v-container>
   <!--
-    scroll-strategy="none": Vuetify 3.1's scroll blocking makes the stellar select menu open far below
-    on its first opening when the page is scrolled (fixed in Vuetify 3.3, remove this with #131). The page is locked by
-    isPageScrollLocked instead.
+    scroll-strategy="none": Vuetify's scroll blocking fixes the page in place, so the daily view could not correct
+    its scroll position when schedules requested before the dialog was opened arrive. The page is locked by
+    isPageScrollLocked instead, which still allows scrolling by code.
   -->
   <v-dialog
     v-model="dialog"

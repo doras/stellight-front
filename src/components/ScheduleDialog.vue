@@ -60,8 +60,8 @@
                     label="방송 시작 일시*"
                     persistent-placeholder
                     placeholder="ex) 2023.02.14 19:00"
-                    :value="inputValue"
-                    v-on="inputEvents"
+                    :model-value="inputValue"
+                    v-on="toTextFieldEvents(inputEvents)"
                   ></v-text-field>
                 </template>
             </DatePicker>
@@ -192,6 +192,15 @@ export default {
       window.removeEventListener("pointerup", this.stopDragging);
       window.removeEventListener("pointercancel", this.stopDragging);
       window.removeEventListener("blur", this.stopDragging);
+    },
+    // v-calendar reads the typed text from event.currentTarget of a native input, but v-text-field
+    // listens to these events on its root element, so pass the text the way v-calendar expects it
+    toTextFieldEvents({ input, ...inputEvents }) {
+      return {
+        ...inputEvents,
+        "update:modelValue": value => input({ currentTarget: { value } }),
+        change: event => inputEvents.change({ currentTarget: event.target }),
+      };
     },
     closeDialog() {
       this.$emit("close");
