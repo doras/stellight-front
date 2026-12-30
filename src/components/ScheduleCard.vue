@@ -24,7 +24,7 @@
 
 <script>
 import StellarNameChip from '@/components/StellarNameChip.vue';
-import { formatScheduleTime } from '@/utils/common';
+import { formatScheduleStart } from '@/utils/common';
 
 export default {
   name: 'ScheduleCard',
@@ -48,7 +48,7 @@ export default {
   emits: ['select'],
   computed: {
     time() {
-      return formatScheduleTime(this.schedule.startDateTime);
+      return formatScheduleStart(this.schedule);
     },
   },
 };

@@ -48,6 +48,47 @@ export const getStellarShortName = stellar => stellar?.nameKorShort || stellar?.
 export const formatScheduleTime = startDateTime =>
   DateTime.fromISO(startDateTime).toLocaleString({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
+// "16:00", or "16:00 ~ 17:00" when the schedule has an expected start window
+export const formatScheduleStart = ({ startDateTime, startDateTimeUntil }) =>
+  [startDateTime, startDateTimeUntil].filter(Boolean).map(formatScheduleTime).join(' ~ ');
+
+// Same limit as the API (Schedule.MAX_START_WINDOW)
+export const MAX_START_WINDOW_HOURS = 12;
+
+// "9:00", "09:00" or "0900" → "09:00"; null if it is not a time
+export function parseTime(text) {
+  const [, hour, minute] = text.trim().match(/^(\d{1,2}:|\d{2})(\d{2})$/) ?? [];
+  if (!hour || parseInt(hour, 10) > 23 || Number(minute) > 59) return null;
+  return `${hour.replace(':', '').padStart(2, '0')}:${minute}`;
+}
+
+// The end of the expected start window as a DateTime. A time ("HH:mm") earlier than the start means the next day.
+export function getStartWindowEnd(startDateTime, time) {
+  const start = parseScheduleDate(startDateTime);
+  const [hour, minute] = time.split(':').map(Number);
+  const end = start.set({ hour, minute });
+  return end < start ? end.plus({ days: 1 }) : end;
+}
+
+// Returns an error message, or null if the window is valid
+export function getStartWindowError(startDateTime, time) {
+  const start = parseScheduleDate(startDateTime);
+  const end = getStartWindowEnd(startDateTime, time);
+  if (end.toMillis() === start.toMillis()) return '앞뒤 시각이 같습니다.';
+  if (end > start.plus({ hours: MAX_START_WINDOW_HOURS })) {
+    return `${MAX_START_WINDOW_HOURS}시간 이내로 입력해 주세요.`;
+  }
+  return null;
+}
+
+// Editors used to write the end of the window at the beginning of the title: "- 17:00 생일 방송 예정".
+// The space after the time is required, so that a time still being typed does not match.
+export function splitTitleTimePrefix(title) {
+  const [prefix, timeText] = title.match(/^\s*[-~]\s*(\d{1,2}:\d{2})\s+/) ?? [];
+  const time = timeText && parseTime(timeText);
+  return time ? { prefix, time, rest: title.slice(prefix.length) } : null;
+}
+
 // Day off (휴방), marked explicitly by editors. Not inferred from the title: "휴방 or 짧방" may still be a stream.
 export const isDayOff = schedule => schedule.isDayOff;
 
