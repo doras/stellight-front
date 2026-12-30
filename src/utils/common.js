@@ -27,6 +27,13 @@ export function getStellarGroupRank(stellar) {
   return 3; // isGraduated && generation === 0
 }
 
+// Label of the group a stellar belongs to in the filter.
+// Former staff stay in the staff group; graduated members of all generations share one group.
+export function getStellarGroupLabel(stellar) {
+  if (stellar.generation === 0) return '스태프';
+  return stellar.isGraduated ? '졸업생' : `${stellar.generation}기생`;
+}
+
 // Schedules are stored in Korean local time (no time zone in the API).
 // "Now" and dates are compared in this zone, so that the view is right on devices in other zones.
 export const SCHEDULE_TIME_ZONE = 'Asia/Seoul';
