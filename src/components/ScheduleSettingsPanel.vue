@@ -21,31 +21,46 @@
         <FilterSaveButton :clickFuncSuper="saveFilter" />
       </div>
       <div
-        class="stellar-checkboxes"
-        :class="{ 'stellar-checkboxes--two-columns': columns === 2 }"
+        v-for="group in stellarGroups"
+        :key="group.label"
+        class="stellar-group"
+        role="group"
+        :aria-label="group.label"
       >
         <v-checkbox
-          v-for="stellar in stellars"
-          :key="stellar.id"
-          v-model="stellarIdsProxy"
-          :value="stellar.id"
-          hide-details="auto"
+          class="group-checkbox"
+          :label="group.label"
+          :model-value="group.isAllChecked"
+          :indeterminate="group.isPartlyChecked"
           density="compact"
-          :color="`#${stellar.personalColor}`"
+          hide-details
+          @update:model-value="checked => setGroupChecked(group, checked)"
+        ></v-checkbox>
+        <div
+          class="stellar-checkboxes"
+          :class="{ 'stellar-checkboxes--two-columns': columns === 2 }"
         >
-          <template v-slot:label>
-            <span
-              class="filter-label"
-              :class="{ graduated: stellar.isGraduated }"
-            >
-              <span v-emoji class="emoji-span">{{ stellar?.emoji ?? '' }}</span>
-              <span class="name-span">{{ stellar.nameKor }}</span>
-              <span v-if="stellar.isGraduated">
-                {{ stellar.generation > 0 ? "(졸업생)" : "(퇴사자)" }}
+          <v-checkbox
+            v-for="stellar in group.stellars"
+            :key="stellar.id"
+            v-model="stellarIdsProxy"
+            :value="stellar.id"
+            hide-details="auto"
+            density="compact"
+            :color="`#${stellar.personalColor}`"
+          >
+            <template v-slot:label>
+              <span
+                class="filter-label"
+                :class="{ graduated: stellar.isGraduated }"
+              >
+                <span v-emoji class="emoji-span">{{ stellar?.emoji ?? '' }}</span>
+                <span class="name-span">{{ stellar.nameKor }}</span>
+                <span v-if="stellar.isGraduated && stellar.generation === 0">(퇴사자)</span>
               </span>
-            </span>
-          </template>
-        </v-checkbox>
+            </template>
+          </v-checkbox>
+        </div>
       </div>
     </v-form>
   </div>
@@ -53,6 +68,7 @@
 
 <script>
 import FilterSaveButton from '@/components/FilterSaveButton.vue';
+import { getStellarGroupLabel } from '@/utils/common';
 
 export default {
   name: 'ScheduleSettingsPanel',
@@ -91,7 +107,34 @@ export default {
     },
   },
   emits: ['update:calendarView', 'update:stellarIds', 'update:allStellarChecked'],
+  methods: {
+    setGroupChecked(group, checked) {
+      const groupIds = new Set(group.stellars.map(s => s.id));
+      const otherIds = this.stellarIds.filter(id => !groupIds.has(id));
+      this.stellarIdsProxy = checked ? [...otherIds, ...groupIds] : otherIds;
+    },
+  },
   computed: {
+    // Groups in the order of the (already sorted) stellars
+    stellarGroups() {
+      const stellarsByLabel = new Map();
+      for (const stellar of this.stellars) {
+        const label = getStellarGroupLabel(stellar);
+        if (!stellarsByLabel.has(label)) stellarsByLabel.set(label, []);
+        stellarsByLabel.get(label).push(stellar);
+      }
+
+      const checkedIds = new Set(this.stellarIds);
+      return [...stellarsByLabel].map(([label, stellars]) => {
+        const checkedCount = stellars.filter(s => checkedIds.has(s.id)).length;
+        return {
+          label,
+          stellars,
+          isAllChecked: checkedCount === stellars.length,
+          isPartlyChecked: checkedCount > 0 && checkedCount < stellars.length,
+        };
+      });
+    },
     calendarViewProxy: {
       get() {
         return this.calendarView;
@@ -131,6 +174,17 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stellar-group {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.group-checkbox :deep(.v-label) {
+  color: #000;
+  font-weight: 700;
+  opacity: 1;
 }
 
 /*
