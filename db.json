@@ -179,6 +179,7 @@
       "isFixedTime": true,
       "isDayOff": false,
       "startDateTime": "2023-02-24T21:00:00",
+      "startDateTimeUntil": "2023-02-25T00:30:00",
       "title": "더포레스트2 합방",
       "remark": "강지님, 유니님 합방"
     },
@@ -189,6 +190,7 @@
       "isFixedTime": true,
       "isDayOff": false,
       "startDateTime": "2023-02-24T15:00:00",
+      "startDateTimeUntil": "2023-02-24T16:00:00",
       "title": "더포레스트2 합방",
       "remark": "강지님, 유니님 합방"
     },
@@ -199,6 +201,7 @@
       "isFixedTime": false,
       "isDayOff": false,
       "startDateTime": "2023-02-24T00:00:00",
+      "startDateTimeUntil": null,
       "title": "더포레스트2 합방",
       "remark": "강지님, 유니님 합방"
     },
@@ -209,6 +212,7 @@
       "isFixedTime": true,
       "isDayOff": false,
       "startDateTime": "2023-02-24T15:00:00",
+      "startDateTimeUntil": null,
       "title": "더포레스트2 합방",
       "remark": "강지님, 유니님 합방"
     },
@@ -219,6 +223,7 @@
       "isFixedTime": false,
       "isDayOff": false,
       "startDateTime": "2023-02-24T00:00:00",
+      "startDateTimeUntil": null,
       "title": "더포레스트2 합방",
       "remark": "강지님, 유니님 합방"
     },
@@ -229,6 +234,7 @@
       "isFixedTime": false,
       "isDayOff": false,
       "startDateTime": "2023-02-25T00:00:00",
+      "startDateTimeUntil": null,
       "title": "애니송 이상형 월드컵",
       "remark": "남봉 제작 버전 진행 예정. 시간은 미정."
     },
@@ -239,6 +245,7 @@
       "isFixedTime": true,
       "isDayOff": false,
       "startDateTime": "2023-02-26T11:00:00",
+      "startDateTimeUntil": null,
       "title": "롤",
       "remark": ""
     },
@@ -249,6 +256,7 @@
       "isFixedTime": false,
       "isDayOff": false,
       "startDateTime": "2023-03-01T00:00:00",
+      "startDateTimeUntil": null,
       "title": "3월 1일 방송. 미정",
       "remark": "시간, 내용 미정"
     }

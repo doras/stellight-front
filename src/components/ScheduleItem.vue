@@ -52,7 +52,7 @@ import { LOGIN_INFO_KEY } from "@/utils/consts";
 import ScheduleDialog from "./ScheduleDialog.vue";
 import ScheduleDetailDialog from "./ScheduleDetailDialog.vue";
 import { useDisplay } from "vuetify";
-import { findStellar, formatScheduleTime } from "@/utils/common";
+import { findStellar, formatScheduleStart } from "@/utils/common";
 
 export default {
   props: ["stellars", "schedule"],
@@ -87,7 +87,7 @@ export default {
       return findStellar(this.stellars, this.schedule.stellarId);
     },
     time() {
-      return formatScheduleTime(this.schedule.startDateTime);
+      return formatScheduleStart(this.schedule);
     }
   },
   components: { ScheduleDialog, ScheduleDetailDialog }

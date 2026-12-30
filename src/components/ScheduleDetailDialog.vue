@@ -64,35 +64,24 @@
 </template>
 
 <script>
+import { formatScheduleStart } from "@/utils/common";
 import { DateTime } from "luxon";
 
 export default {
   props: ["schedule"],
   emits: ["close"],
   data() {
-    let formatOpts = { 
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    };
-    if (this.schedule.isFixedTime) {
-      formatOpts = {
-        ...formatOpts,
-        hour: "numeric",
-        minute: "numeric",
-        hourCycle: "h23",
-      };
-    }
     const date = DateTime.fromISO(this.schedule.startDateTime)
       .setLocale("ko-KR")
-      .toLocaleString(formatOpts);
+      .toLocaleString({ year: "numeric", month: "short", day: "numeric" });
     return {
       date,
     }
   },
   computed: {
     dateText() {
-      return this.date + (!this.schedule.isFixedTime ? " (시간 미정)" : "");
+      if (!this.schedule.isFixedTime) return `${this.date} (시간 미정)`;
+      return `${this.date} ${formatScheduleStart(this.schedule)}`;
     }
   },
   methods: {
