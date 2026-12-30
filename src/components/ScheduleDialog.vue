@@ -33,10 +33,19 @@
               md="6"
               lg="6"
               xl="6"
+              class="d-flex ga-4"
             >
+              <!-- A day off has no fixed time, so "시간 미정" stays on while "휴방" is checked -->
+              <v-checkbox
+                label="휴방"
+                v-model="isDayOff"
+                density="compact"
+                @update:model-value="onDayOffChange"
+              ></v-checkbox>
               <v-checkbox 
                 label="시간 미정" 
                 v-model="isTimeNotFixed"
+                :disabled="isDayOff"
                 density="compact"
               ></v-checkbox>
             </v-col>
@@ -74,6 +83,8 @@
                 :counter="titleMaxBytes"
                 :counter-value="getUTF8Length"
                 :rules="titleRules"
+                :hint="titleHint"
+                persistent-hint
               ></v-text-field>
             </v-col>
             <v-col cols="12">
@@ -137,6 +148,16 @@ import { DatePicker } from "v-calendar";
 const titleMaxBytes = 255,
     remarkMaxBytes = 500;
 
+const DAY_OFF_TITLE = "휴방";
+
+// The API returns its own error messages (404, 422) as a plain string, and the others as Spring's JSON error.
+// There is no response on a network error, and a proxy may answer with an HTML page.
+function getErrorMessage(error) {
+  const data = error.response?.data;
+  const message = typeof data === "string" && !data.trim().startsWith("<") ? data : data?.message;
+  return message || "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
 export default {
   props: ["stellars", "schedule"],
   emits: ["close", "saved", "modified", "removed"],
@@ -145,6 +166,8 @@ export default {
       mode: this.schedule ? "modify" : "create",
       stellar: this.schedule ? findStellar(this.stellars, this.schedule.stellarId) : null,
       isTimeNotFixed: this.schedule ? !this.schedule.isFixedTime : false,
+      isDayOff: this.schedule ? this.schedule.isDayOff : false,
+      beforeDayOff: null, // The values changed by checking "휴방", to restore them when it is unchecked
       // Default to now in Korean time, the time zone of the schedules (not the device's)
       date: this.schedule ? this.schedule.startDateTime : formatDateTime(nowInScheduleZone()),
       title: this.schedule ? this.schedule.title : "",
@@ -202,6 +225,19 @@ export default {
         change: event => inputEvents.change({ currentTarget: event.target }),
       };
     },
+    onDayOffChange(isDayOff) {
+      if (isDayOff) {
+        const isTitleFilled = !this.title.trim();
+        this.beforeDayOff = { isTimeNotFixed: this.isTimeNotFixed, isTitleFilled };
+        this.isTimeNotFixed = true;
+        if (isTitleFilled) this.title = DAY_OFF_TITLE;
+      } else if (this.beforeDayOff) {
+        this.isTimeNotFixed = this.beforeDayOff.isTimeNotFixed;
+        // Keep the title if it was edited after being filled in
+        if (this.beforeDayOff.isTitleFilled && this.title === DAY_OFF_TITLE) this.title = "";
+        this.beforeDayOff = null;
+      }
+    },
     closeDialog() {
       this.$emit("close");
     },
@@ -214,6 +250,7 @@ export default {
           this.$axios.post(SCHEDULES_API_URL, {
             stellarId: this.stellar,
             isFixedTime: !this.isTimeNotFixed,
+            isDayOff: this.isDayOff,
             startDateTime: formatDateTime(DateTime.fromISO(this.date)),
             title: this.title,
             remark: this.remark,
@@ -222,7 +259,7 @@ export default {
               this.$emit("saved");
             })
             .catch(error => {
-              this.noticeError(error.response.data.message);
+              this.noticeError(getErrorMessage(error));
             });
         })
         .catch(error => console.error(error));
@@ -233,6 +270,7 @@ export default {
           if (!data.valid || !confirm("수정하시겠습니까?")) return;
           this.$axios.put(`${SCHEDULES_API_URL}/${this.schedule.id}`, {
             isFixedTime: !this.isTimeNotFixed,
+            isDayOff: this.isDayOff,
             startDateTime: formatDateTime(DateTime.fromISO(this.date)),
             title: this.title,
             remark: this.remark,
@@ -241,7 +279,7 @@ export default {
               this.$emit("modified");
             })
             .catch(error => {
-              this.noticeError(error.response.data.message);
+              this.noticeError(getErrorMessage(error));
             });
         })
         .catch(error => console.error(error));
@@ -253,7 +291,7 @@ export default {
           this.$emit("removed");
         })
         .catch(error => {
-          this.noticeError(error.response.data.message);
+          this.noticeError(getErrorMessage(error));
         });
     },
     noticeError(errorMsg) {
@@ -262,6 +300,12 @@ export default {
     },
   },
   computed: {
+    // Only suggests: a title like "휴방 or 짧방" may be intended, so the checkbox is not changed automatically
+    titleHint() {
+      return !this.isDayOff && this.title.trim().startsWith(DAY_OFF_TITLE)
+        ? "확정된 휴방이라면 '휴방'을 체크해 주세요."
+        : "";
+    },
     validStellars() {
       return this.stellars.filter(e => e.isGraduated === false);
     },
